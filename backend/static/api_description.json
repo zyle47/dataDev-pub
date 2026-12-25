@@ -22,6 +22,15 @@
                 "summary": "Submit new annotations for an image",
                 "request_format": "JSON array of annotations",
                 "response": "Success message"
+            },
+            "PUT": {
+                "summary": "Replace all annotations of an image",
+                "request_format": "JSON array of annotations",
+                "response": "Success message"
+            },
+            "DELETE": {
+                "summary": "Delete all annotations of an image",
+                "response": "Success message"
             }
         },
         "/images/{image_id}/download-annotations": {
@@ -29,8 +38,14 @@
                 "summary": "Download annotations for an image",
                 "response": "JSON file containing annotations"
             }
+        },
+        "/images/{image_id}/thumbnail": {
+            "GET": {
+                "summary": "A small version of an image",
+                "response": "WebP picture"
+            }
         }
     },
-    "version": "1.5.2",
-    "author": "Nemanja  Zivkovic"
+    "version": "2.0.0",
+    "author": "Nemanja Zivkovic"
 }

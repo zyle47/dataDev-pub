@@ -5,6 +5,7 @@ class Image(Base):
     __tablename__ = "images"
     id = Column(Integer, primary_key=True, index=True)
     filename = Column(String, unique=True, index=True)
+    name = Column(String, nullable=True)  # What the file was called when it was uploaded
 
 class Annotation(Base):
     __tablename__ = "annotations"
