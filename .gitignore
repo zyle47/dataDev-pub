@@ -6,3 +6,5 @@ __pycache__/
 /backend/annotations_export/
 /backend/*.db
 node_modules/
+/.env
+/backup/
