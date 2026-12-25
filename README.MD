@@ -1,126 +1,77 @@
-# Project dataDev-test
+# Image Annotation Tool
 
-**Project Description:**
+Upload pictures, draw boxes and polygons on them, give each one a name and export the result as JSON or COCO.
 
-This project is a web application that allows users to upload images, draw bounding boxes and polygons on them, and persist their annotations. Users can interact with the images by drawing shapes on them, and the application will save these annotations for future reference. When a user revisits an image, their previously saved drawings will reappear. Additionally, users can download their annotations as a text file, making it easy to share or export their work.
+![The app in the light and the dark theme](docs/app.webp)
 
-The main features of the app include:
+I built the first version in June 2025 as a task for a job application, and got the job. This is the same app after a
+thorough clean-up: a new interface, a light and a dark theme, and fixes for the bugs that could lose annotations.
 
-- **Feature 1:** Image Upload: Users can upload images to the platform.
+## What it does
 
-- **Feature 2:** Drawing Tools: Users can draw bounding boxes and polygons on the images.
+- Boxes and polygons that can be moved, resized, renamed and deleted, with undo and redo
+- Saves every change by itself, and shows it in other open windows right away
+- Zoom and pan with the mouse or two fingers; works on a phone too
+- Exports plain JSON or COCO, which most training tools can read
+- English, Serbian and German
 
-- **Feature 3:** Persistent Annotations: Annotations are saved and reloaded when the user revisits the image.
+## Run it
 
-- **Feature 4:** Downloadable Annotations: Users can export their annotations as a text file.
+With [Docker](https://www.docker.com/):
 
-This application demonstrates key skills in both front-end and back-end development, with a focus on building interactive features and ensuring data persistence.
+```bash
+git clone https://github.com/zyle47/dataDev-pub.git
+cd dataDev-pub
+docker compose up --build
+```
 
----
+Then open http://localhost:3000. Another port: `PORT=8080 docker compose up`.
 
-## Tech Stack
+Pictures and annotations are kept in Docker volumes, so they survive a restart. There are no user accounts: everybody
+who can open the address sees and can change everything. Use it on your own computer or network.
 
-- **Frontend:** React, JSX, CSS
-- **Backend:** FastAPI
-- **Database:** sqlite
+### Without a server
 
----
+```bash
+cd frontend
+npm install
+npm run build:portfolio
+```
 
-## Getting Started
+This makes a version of static files in `dist-portfolio/`, meant to be served under `/annotator/`. Pictures and
+annotations stay in the visitor's browser (IndexedDB) and nothing is uploaded.
 
-These instructions will help you set up the project on your local machine for development and testing.
+## Work on it
 
-### Prerequisites
+You need Python 3.13 and Node.js 24.
 
-Before you start, make sure you have the following installed:
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements-dev.txt
+uvicorn main:app --reload       # http://localhost:8000/docs
+```
 
-- [Node.js](https://nodejs.org/) (Recommended version: v14 or later)
-- [npm](https://www.npmjs.com/)
-- [python3.10](https://www.python.org/)
-- [Git](https://git-scm.com/)
-- [Docker](https://www.docker.com/)
+```bash
+cd frontend
+npm install
+npm run dev                     # http://localhost:3000
+```
 
-1. ### Installing
+| Folder | What is in it |
+| --- | --- |
+| `backend/` | FastAPI and SQLite: pictures, annotations, WebSocket for live updates |
+| `frontend/` | React and TypeScript, built with Vite. `src/store/` has the two ways of saving: server and browser |
+| `e2e/` | Playwright tests that use the app like a person would |
 
-    1. Clone the repository to your local machine:
+## Tests
 
-        ```bash
-        git clone https://github.com/zyle47/test-datadev.git
-        ```
-        
-        This will create new folder called /dataDev-pub
+```bash
+cd backend && pytest
+cd frontend && npm test
+cd e2e && npm install && npx playwright install chromium webkit && npm test
+```
 
-    2. Navigate to the project folder:
-
-        ```bash
-        cd /dataDev-pub
-        ```
-
-    3. Install the dependencies:
-
-        Navigate and set up server for frontend:
-        
-        ```bash
-        cd /dataDev-pub/frontend
-        npm install
-        ```
-
-        Navigate and set up server for backend:
-
-        ```bash
-        cd /dataDev-pub/backend
-        python3.10 -m venv venv
-        source venv/bin/activate (linux)
-        ./venv/Scripts/activate (Windows)
-        pip install -r requirements.txt
-        ```
-
-2. ## Starting the Development Server
-
-    Once you have installed the dependencies, start the development server.
-
-    Start the server:
-
-    1. Frontend:
-    
-    ```bash
-    cd /dataDev-pub/frontend
-    npm start
-    ```
-
-    2. Backend:
-
-    To run tests, use pytest module:
-    
-    ```bash
-    cd /dataDev-pub/backend
-    pytest test_main.py
-    ```
-
-    Start the server:
-
-    ```bash
-    cd /dataDev-pub/backend
-    uvicorn main:app --reload
-    ```
-
-    3. In browser navigate to `http://localhost:3000` (default React port)
-    4. In browser navigate to `http://localhost:8000` (default FastAPI port)
-
-    **DONE!**
-
-
-3. ### Installing with Docker
-
-    Start everything at once with Docker (easy way):
-        
-    1. Navigate to main folder containing docker-compose.yml:
-    ```    
-    cd /dataDev-pub
-    docker-compose up --build
-    ```
-    
-    2. In browser navigate to `http://localhost:3000` (default React port)
-    3. In browser navigate to `http://localhost:8000` (default FastAPI port)
-
-    DONE!
+The last one needs the app running on http://localhost:3000, or set `BASE_URL`. **It deletes all pictures in that app
+first**, so don't point it at one you use.
